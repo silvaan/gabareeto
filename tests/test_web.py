@@ -1,13 +1,15 @@
 import re
 import sqlite3
+from pathlib import Path
 
 import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
+from markupsafe import escape  # noqa: E402
 
 import gabareeto  # noqa: E402
-from gabareeto.web.app import create_app  # noqa: E402
+from gabareeto.web.app import create_app, set_folder_command  # noqa: E402
 
 S = "/s/evals"
 
@@ -114,7 +116,7 @@ def test_overview_guides_the_next_step(client, db):
     assert "Since then: 1 new" in page
     assert next_step(page) == "Run models"
     assert 'gabareeto.open("evals")' in page  # the code to run is ready to copy
-    assert f'export GABAREETO_DIR="{db.parent}"' in page
+    assert escape(set_folder_command(db.parent.resolve())) in page
 
 
 def test_overview_shows_comparison_headline(client, db):
@@ -301,3 +303,15 @@ def test_file_pickers_use_the_styled_drop_area(client):
         page = client.get(url).text
         assert 'class="dropzone"' in page and "Choose a CSV file" in page
     assert client.get("/static/gabareeto.js").status_code == 200
+
+
+def test_folder_command_suits_the_shell():
+    assert set_folder_command(Path("/data/my evals"), windows=False) == (
+        "export GABAREETO_DIR='/data/my evals'"
+    )
+    assert (
+        set_folder_command(Path("/data/evals"), windows=False) == "export GABAREETO_DIR=/data/evals"
+    )
+    assert set_folder_command(Path("C:/Users/o'neil/evals"), windows=True) == (
+        "$env:GABAREETO_DIR = '" + str(Path("C:/Users/o'neil/evals")).replace("'", "''") + "'"
+    )

@@ -35,5 +35,5 @@
 gs = gabareeto.open({{ set_name|tojson }})
 gs.run({{ bench_name|tojson }}, model="my-model", fn=my_model, scorers=[gabareeto.exact_match])</pre>
 <p class="hint code-hint">gabareeto finds <code>{{ set_name }}.db</code> in the folder named by <code>GABAREETO_DIR</code>, or in the folder Python runs from. For this folder:
-  <code class="export">export GABAREETO_DIR={{ root|tojson }}</code></p>
+  <code class="export">{{ set_folder }}</code></p>
 {% endmacro %}

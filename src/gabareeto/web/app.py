@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import difflib
 import json
+import os
 import random
 import re
+import shlex
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -79,6 +81,13 @@ def render_diff(old: Any, new: Any) -> Markup:
         if op in ("insert", "replace"):
             parts.append(Markup("<ins>{}</ins>").format("".join(b[j1:j2])))
     return Markup('<div class="val diff">{}</div>').format(Markup("").join(parts))
+
+
+def set_folder_command(folder: Path, windows: bool = os.name == "nt") -> str:
+    """The shell command that points GABAREETO_DIR at a folder."""
+    if windows:  # PowerShell
+        return "$env:GABAREETO_DIR = '{}'".format(str(folder).replace("'", "''"))
+    return f"export GABAREETO_DIR={shlex.quote(str(folder))}"
 
 
 def when(iso: str | None) -> str:
@@ -318,6 +327,7 @@ def create_app(path: str | Path) -> FastAPI:
         version=gabareeto.__version__,
         statuses=STATUSES,
         root=str(root),
+        set_folder=set_folder_command(root),
     )
     env.filters.update(when=when, num=num, headline=headline)
 
