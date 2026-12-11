@@ -15,7 +15,7 @@ import re
 import shlex
 import tempfile
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any
 from urllib.parse import quote, urlencode
 
@@ -83,7 +83,7 @@ def render_diff(old: Any, new: Any) -> Markup:
     return Markup('<div class="val diff">{}</div>').format(Markup("").join(parts))
 
 
-def set_folder_command(folder: Path, windows: bool = os.name == "nt") -> str:
+def set_folder_command(folder: PurePath, windows: bool = os.name == "nt") -> str:
     """The shell command that points GABAREETO_DIR at a folder."""
     if windows:  # PowerShell
         return "$env:GABAREETO_DIR = '{}'".format(str(folder).replace("'", "''"))

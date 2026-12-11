@@ -1,6 +1,6 @@
 import re
 import sqlite3
-from pathlib import Path
+from pathlib import PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -306,12 +306,9 @@ def test_file_pickers_use_the_styled_drop_area(client):
 
 
 def test_folder_command_suits_the_shell():
-    assert set_folder_command(Path("/data/my evals"), windows=False) == (
-        "export GABAREETO_DIR='/data/my evals'"
-    )
-    assert (
-        set_folder_command(Path("/data/evals"), windows=False) == "export GABAREETO_DIR=/data/evals"
-    )
-    assert set_folder_command(Path("C:/Users/o'neil/evals"), windows=True) == (
-        "$env:GABAREETO_DIR = '" + str(Path("C:/Users/o'neil/evals")).replace("'", "''") + "'"
-    )
+    posix = set_folder_command(PurePosixPath("/data/my evals"), windows=False)
+    assert posix == "export GABAREETO_DIR='/data/my evals'"
+    plain = set_folder_command(PurePosixPath("/data/evals"), windows=False)
+    assert plain == "export GABAREETO_DIR=/data/evals"
+    windows = set_folder_command(PureWindowsPath(r"C:\Users\o'neil\evals"), windows=True)
+    assert windows == r"$env:GABAREETO_DIR = 'C:\Users\o''neil\evals'"
