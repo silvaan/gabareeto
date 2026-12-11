@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import file_picker %}
+{% block title %}Golden sets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Golden sets</h1>
+    <p class="hint">Each golden set is one file in <code>{{ root }}</code>. Open one to edit its examples, review outputs and compare models.</p>
+  </div>
+</div>
+
+<details class="panel new-set"{% if err or not cards %} open{% endif %}>
+  <summary>New golden set</summary>
+  <form method="post" action="/sets" enctype="multipart/form-data" class="stack narrow">
+    <label>Name <input name="name" value="{{ form.name }}" required placeholder="e.g. support-faq" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*" autocomplete="off">
+      <span class="hint">Saved as <code>&lt;name&gt;.db</code> in this folder.</span></label>
+    <div class="field">
+      <span class="field-label">Start from a CSV <span class="hint">optional · columns <code>input</code>, <code>expected</code>; others become metadata</span></span>
+      {{ file_picker("new-set-file") }}
+    </div>
+    <div><button class="primary">Create golden set</button></div>
+  </form>
+</details>
+
+{% if cards %}
+<div class="set-grid">
+  {% for c in cards %}
+  <article class="set-card">
+    <h2><a href="{{ c.url }}">{{ c.name }}</a></h2>
+    <p class="muted small">{{ c.name }}.db{% if c.last %} · last change {{ c.last|when }}{% endif %}</p>
+    <dl class="stats">
+      <div><dt>Examples</dt><dd>{{ c.examples }}</dd></div>
+      <div><dt>Benchmarks</dt><dd>{{ c.benchmarks }}</dd></div>
+      <div><dt>Runs</dt><dd>{{ c.runs }}</dd></div>
+      <div{% if c.to_review %} class="attention"{% endif %}><dt>To review</dt><dd>{{ c.to_review }}</dd></div>
+    </dl>
+    <div class="card-links">
+      <a class="button primary-link" href="{{ c.url }}">Open</a>
+      <a href="{{ c.url }}/examples">Examples</a>
+      {% if c.to_review %}<a href="{{ c.url }}/review">Review</a>{% endif %}
+      {% if c.runs > 1 %}<a href="{{ c.url }}/compare">Compare</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">No golden sets in this folder yet. Create the first one above.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import progress, run_code %}
+{% block title %}{{ bench.name }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ base }}/benchmarks">Benchmarks</a> / {{ bench.name }}</p>
+<h1>{{ bench.name }} <span class="count">{{ bench.size }} examples · frozen {{ bench.created_at|when }}</span></h1>
+
+<h2>Runs</h2>
+{% if runs %}
+<table class="data">
+  <thead><tr><th>Run</th><th>Model</th><th>Progress</th><th class="num">Errors</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr><td><a href="{{ base }}/runs/{{ r.id }}">#{{ r.id }}</a></td><td>{{ r.model }}</td><td>{{ progress(r) }}</td>
+      <td class="num{% if r.errors %} bad{% endif %}">{{ r.errors }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a class="button" href="{{ base }}/review/{{ bench.id }}">Blind review</a>
+{% if runs|length > 1 %} <a class="button" href="{{ base }}/compare?bench={{ bench.id }}">Compare runs</a>{% endif %}</p>
+{% else %}
+<p class="empty">No runs on this benchmark yet. Run a model from Python:</p>
+{{ run_code(name, bench.name) }}
+{% endif %}
+
+<h2>Frozen examples</h2>
+<table class="data">
+  <thead><tr><th class="num">#</th><th>Version</th><th>Input</th><th>Expected</th><th>Metadata</th></tr></thead>
+  <tbody>
+  {% for e in examples %}
+  {% set now = current[e.id] %}
+  <tr>
+    <td class="num"><a href="{{ base }}/examples/{{ e.id }}">{{ e.id }}</a></td>
+    <td class="nowrap">v{{ e.version }}
+      {% if now.deleted_at %}<span class="badge incomplete">removed since</span>
+      {% elif now.version != e.version %}<span class="badge same">now v{{ now.version }}</span>{% endif %}</td>
+    <td class="wide">{{ value(e.input) }}</td><td class="wide">{{ value(e.expected) }}</td><td>{{ meta(e.metadata) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

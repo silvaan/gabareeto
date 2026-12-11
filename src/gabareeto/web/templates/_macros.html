@@ -1,0 +1,39 @@
+{% macro progress(run) %}
+{% set total = run.benchmark.size or 1 %}
+<div class="progress" title="{{ run.done }} done, {{ run.errors }} errors, {{ run.pending }} pending">
+  <div class="bar">
+    <span class="done" style="width: {{ (100 * run.done / total)|round(1) }}%"></span><span class="errors" style="width: {{ (100 * run.errors / total)|round(1) }}%"></span>
+  </div>
+  <small>{{ run.done }}/{{ run.benchmark.size }}{% if run.pending %} · {{ run.pending }} pending{% endif %}</small>
+</div>
+{% endmacro %}
+
+{% macro scores(out) %}
+{% for name, s in out.scores.items() %}
+<span class="chip score" title="{{ s.comment or '' }}">{{ name }} <b>{{ s.value|num }}</b></span>
+{% endfor %}
+{% endmacro %}
+
+{% macro output_cell(out) %}
+{% if out is none %}<span class="muted">no output</span>
+{% elif out.error %}<div class="error-text">{{ out.error }}</div>
+{% else %}{{ value(out.response) }}{% endif %}
+{% endmacro %}
+
+{% macro file_picker(id, required=false) %}
+<div class="dropzone" data-empty="No file chosen">
+  <input type="file" id="{{ id }}" name="file" accept=".csv,text/csv"{% if required %} required{% endif %} aria-describedby="{{ id }}-name">
+  <span class="dropzone-icon" aria-hidden="true">⇪</span>
+  <span class="dropzone-text"><b>Choose a CSV file</b> or drag it here</span>
+  <span class="file-name" id="{{ id }}-name">No file chosen</span>
+</div>
+{% endmacro %}
+
+{% macro run_code(set_name, bench_name) %}
+<pre class="code">import gabareeto
+
+gs = gabareeto.open({{ set_name|tojson }})
+gs.run({{ bench_name|tojson }}, model="my-model", fn=my_model, scorers=[gabareeto.exact_match])</pre>
+<p class="hint code-hint">gabareeto finds <code>{{ set_name }}.db</code> in the folder named by <code>GABAREETO_DIR</code>, or in the folder Python runs from. For this folder:
+  <code class="export">export GABAREETO_DIR={{ root|tojson }}</code></p>
+{% endmacro %}

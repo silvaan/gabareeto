@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import file_picker %}
+{% block title %}Examples{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Examples <span class="count">{{ total }} active</span></h1>
+  <div class="head-actions">
+    <a class="button primary" href="#add" onclick="document.getElementById('add').open = true">+ Add example</a>
+    <a class="button" href="#import" onclick="document.getElementById('import').open = true">Import CSV</a>
+  </div>
+</div>
+<details class="panel" id="add"{% if open_add %} open{% endif %}>
+  <summary>Add example</summary>
+  <form method="post" action="{{ base }}/examples" class="stack">
+    {% include "_example_fields.html" %}
+    <div><button class="primary">Add example</button></div>
+  </form>
+</details>
+<details class="panel" id="import">
+  <summary>Import CSV</summary>
+  <form method="post" action="{{ base }}/examples/import" enctype="multipart/form-data" class="stack">
+    <p class="hint">Columns <code>input</code> and <code>expected</code>; every other column becomes metadata.
+      Comma or semicolon, UTF-8. Empty rows and inputs that are already active are skipped.</p>
+    {{ file_picker("import-file", required=true) }}
+    <div><button class="primary">Import</button></div>
+  </form>
+</details>
+<form method="get" action="{{ base }}/examples" class="toolbar">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search input, expected or metadata" aria-label="Search"
+         hx-get="{{ base }}/examples" hx-trigger="input changed delay:300ms, search" hx-target="#examples-table" hx-include="closest form">
+  <label class="check"><input type="checkbox" name="removed" value="true"{% if removed %} checked{% endif %}
+         hx-get="{{ base }}/examples" hx-trigger="change" hx-target="#examples-table" hx-include="closest form"> Show removed</label>
+  <noscript><button>Search</button></noscript>
+</form>
+<div id="examples-table">{% include "_examples_table.html" %}</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import output_cell %}
+{% block title %}Compare{% endblock %}
+{% block content %}
+<h1>Compare</h1>
+{% if benches %}
+<form method="get" action="{{ base }}/compare" class="toolbar compare-form">
+  <label>1 · Benchmark
+    <select name="bench" onchange="location = '{{ base }}/compare?bench=' + this.value">
+      {% for x in benches %}<option value="{{ x.id }}"{% if x.id == bench %} selected{% endif %}>{{ x.name }}</option>{% endfor %}
+    </select></label>
+  {% if bench_runs|length > 1 %}
+  <label>2 · Run A (before)
+    <select name="a">{% for r in bench_runs %}<option value="{{ r.id }}"{% if r.id == a %} selected{% endif %}>{{ r.model }}</option>{% endfor %}</select></label>
+  <label>3 · Run B (after)
+    <select name="b">{% for r in bench_runs %}<option value="{{ r.id }}"{% if r.id == b %} selected{% endif %}>{{ r.model }}</option>{% endfor %}</select></label>
+  {% if scorers %}
+  <label>4 · Scorer
+    <select name="scorer">{% for s in scorers %}<option{% if s == scorer %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  {% endif %}
+  <button class="primary">Compare</button>
+  {% endif %}
+</form>
+{% if bench_runs|length < 2 %}
+<p class="empty">This benchmark has {{ bench_runs|length }} run. Run another model on it to compare the two.</p>
+{% endif %}
+{% else %}
+<p class="empty">No runs yet. Run two models on the same benchmark to compare them.</p>
+{% endif %}
+{% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+
+{% if cmp %}
+<p class="headline{% if cmp.paired and cmp.mean_b > cmp.mean_a %} up{% elif cmp.paired and cmp.mean_b < cmp.mean_a %} down{% endif %}">{{ cmp|headline }}</p>
+{% set delta = cmp.mean_b - cmp.mean_a if cmp.paired else none %}
+<div class="cards">
+  <div class="card"><small>A · {{ cmp.run_a.model }}</small><b>{{ cmp.mean_a|num }}</b></div>
+  <div class="card"><small>B · {{ cmp.run_b.model }}</small><b>{{ cmp.mean_b|num }}</b></div>
+  <div class="card{% if delta and delta > 0 %} improved{% elif delta and delta < 0 %} worsened{% endif %}"><small>B − A</small><b>{% if delta is none %}—{% else %}{{ "%+.2f"|format(delta) }}{% endif %}</b></div>
+  <div class="card improved"><small>Better in B</small><b>{{ cmp.improved }}</b></div>
+  <div class="card worsened"><small>Worse in B</small><b>{{ cmp.worsened }}</b></div>
+  <div class="card"><small>Tied</small><b>{{ cmp.same }}</b></div>
+  <div class="card incomplete"><small>Incomplete</small><b>{{ cmp.incomplete }}</b></div>
+</div>
+<p class="hint">Means use the {{ cmp.paired }} example(s) scored in both runs; incomplete examples (no output, an error or no score) are counted apart.</p>
+<nav class="filters">
+  {% set link = base ~ "/compare?bench=" ~ bench ~ "&a=" ~ a ~ "&b=" ~ b ~ "&scorer=" ~ (scorer|urlencode) %}
+  <a href="{{ link }}"{% if not status %} class="active"{% endif %}>All ({{ cmp.rows|length }})</a>
+  {% for s, label in [("worsened", "Worse"), ("improved", "Better"), ("same", "Tied"), ("incomplete", "Incomplete")] %}
+  <a href="{{ link }}&status={{ s }}"{% if status == s %} class="active"{% endif %}>{{ label }} ({{ counts[s] }})</a>
+  {% endfor %}
+  <a class="export" href="{{ base }}/compare.csv?a={{ a }}&b={{ b }}&scorer={{ scorer|urlencode }}&status={{ status }}">Export CSV</a>
+</nav>
+{% if rows %}
+<table class="data compare">
+  <thead><tr><th class="num">#</th><th>Input</th><th>Expected</th><th>A · {{ cmp.run_a.model }}</th><th>B · {{ cmp.run_b.model }}</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr class="row-{{ r.status }}">
+    <td class="num"><a href="{{ base }}/examples/{{ r.example.id }}">{{ r.example.id }}</a></td>
+    <td class="wide">{{ value(r.example.input) }}</td>
+    <td class="wide">{{ value(r.example.expected) }}</td>
+    <td class="wide">{{ output_cell(r.output_a) }}<span class="chip score">{{ r.score_a|num }}</span></td>
+    <td class="wide">{{ output_cell(r.output_b) }}<span class="chip score">{{ r.score_b|num }}</span></td>
+    <td><span class="badge {{ r.status }}">{{ {"improved": "better", "worsened": "worse", "same": "tied", "incomplete": "incomplete"}[r.status] }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No examples in this filter.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

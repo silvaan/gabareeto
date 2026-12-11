@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}gabareeto{% endblock %}{% if name %} · {{ name }}{% endif %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/gabareeto.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">gabareeto</a>
+  {% if name %}
+  <span class="sep">/</span>
+  <label class="switcher">
+    <span class="sr-only">Golden set</span>
+    <select onchange="location = this.value" aria-label="Switch golden set">
+      {% for s in sets %}<option value="/s/{{ s|urlencode }}"{% if s == name %} selected{% endif %}>{{ s }}</option>{% endfor %}
+      <option value="/">All golden sets…</option>
+    </select>
+  </label>
+  {% endif %}
+  <span class="folder" title="Folder with the golden sets">{{ root }}</span>
+</header>
+{% if name %}
+<nav class="tabs" aria-label="Sections">
+  {% for key, label in [("overview", "Overview"), ("examples", "Examples"), ("benchmarks", "Benchmarks"), ("runs", "Runs"), ("review", "Review"), ("compare", "Compare")] %}
+  <a href="{{ base }}{% if key != 'overview' %}/{{ key }}{% endif %}"{% if section == key %} class="active" aria-current="page"{% endif %}>{{ label }}{% if key == "review" and pending %} <span class="pill">{{ pending }}</span>{% endif %}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+<main>
+  {% if msg %}<div class="flash ok" role="status">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="flash error" role="alert">{{ err }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>gabareeto {{ version }}</footer>
+</body>
+</html>

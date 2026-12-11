@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Blind review{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ base }}/review">Review</a> / {{ bench.name }}</p>
+<div class="page-head">
+  <h1>Blind review <span class="count">{{ bench.name }}</span></h1>
+  <div class="progress wide-progress">
+    <div class="bar"><span class="done" style="width: {{ (100 * (total - left) / (total or 1))|round(1) }}%"></span></div>
+    <small>{{ total - left }} of {{ total }} reviewed · {{ left }} left</small>
+  </div>
+</div>
+{% if output %}
+<div class="review">
+  <section><h2>Input</h2>{{ value(output.example.input, 3000) }}</section>
+  <section><h2>Expected</h2>{{ value(output.example.expected, 3000) }}</section>
+  <section class="answer"><h2>Output to score</h2>{{ value(output.response, 6000) }}</section>
+  {% if output.example.metadata %}<section class="meta-section"><h2>Metadata</h2>{{ meta(output.example.metadata) }}</section>{% endif %}
+</div>
+<form method="post" action="{{ base }}/review/{{ bench.id }}" class="stack" id="review-form">
+  <input type="hidden" name="output_id" value="{{ output.id }}">
+  <label>Comment <span class="hint">optional</span><textarea name="comment" rows="2"></textarea></label>
+  <div class="actions">
+    <button name="value" value="1" class="good">Correct <kbd>1</kbd></button>
+    <button name="value" value="0.5" class="partial">Partial <kbd>2</kbd></button>
+    <button name="value" value="0" class="bad-button">Incorrect <kbd>3</kbd></button>
+    <a class="button" id="skip" href="{{ base }}/review/{{ bench.id }}">Skip <kbd>S</kbd></a>
+    <span class="hint">The model is hidden and automatic scores are not shown.</span>
+  </div>
+</form>
+<script>
+document.addEventListener("keydown", (event) => {
+  if (event.target.closest("textarea, input, select") || event.ctrlKey || event.metaKey || event.altKey) return;
+  const values = {"1": "1", "2": "0.5", "3": "0"};
+  if (values[event.key]) {
+    event.preventDefault();
+    document.querySelector(`#review-form button[value="${values[event.key]}"]`).click();
+  } else if (event.key.toLowerCase() === "s") {
+    location.href = document.getElementById("skip").href;
+  }
+});
+</script>
+{% else %}
+<p class="empty">All done: every successful output of {{ bench.name }} has a human score.</p>
+<p><a class="button primary" href="{{ base }}/compare?bench={{ bench.id }}">Compare runs</a></p>
+{% endif %}
+{% endblock %}

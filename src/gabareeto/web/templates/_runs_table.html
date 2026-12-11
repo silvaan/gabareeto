@@ -1,0 +1,32 @@
+{% from "_macros.html" import progress, run_code %}
+{% if groups %}
+{% for bench, bench_runs, waiting in groups %}
+<section class="group">
+  <div class="group-head">
+    <h2><a href="{{ base }}/benchmarks/{{ bench.id }}">{{ bench.name }}</a> <span class="count">{{ bench.size }} examples</span></h2>
+    <div>
+      {% if waiting %}<a class="button" href="{{ base }}/review/{{ bench.id }}">Review · {{ waiting }} to score</a>{% endif %}
+      {% if bench_runs|length > 1 %}<a class="button" href="{{ base }}/compare?bench={{ bench.id }}">Compare</a>{% endif %}
+    </div>
+  </div>
+  <table class="data">
+    <thead><tr><th>Run</th><th>Model</th><th>Progress</th><th class="num">Errors</th><th>Mean scores</th><th>Started</th></tr></thead>
+    <tbody>
+    {% for r in bench_runs %}
+    <tr>
+      <td><a href="{{ base }}/runs/{{ r.id }}">#{{ r.id }}</a></td>
+      <td>{{ r.model }}</td>
+      <td>{{ progress(r) }}</td>
+      <td class="num{% if r.errors %} bad{% endif %}">{{ r.errors }}</td>
+      <td>{% for s, (mean, n) in means[r.id].items() %}<span class="chip score">{{ s }} <b>{{ mean|num }}</b> <small>n={{ n }}</small></span>{% else %}<span class="muted">—</span>{% endfor %}</td>
+      <td class="nowrap">{{ r.created_at|when }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% else %}
+<p class="empty">No runs yet. Freeze a benchmark, then run a model from Python:</p>
+{{ run_code(name, "v1") }}
+{% endif %}

@@ -1,0 +1,31 @@
+{% from "_macros.html" import progress, scores, output_cell %}
+<div id="run-outputs"{% if run.pending %} hx-get="{{ base }}/runs/{{ run.id }}?show={{ show }}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+  <div class="summary-line">
+    {{ progress(run) }}
+    {% for name, (mean, n) in means.items() %}<span class="chip score">{{ name }} <b>{{ mean|num }}</b> <small>n={{ n }}</small></span>{% endfor %}
+  </div>
+  <nav class="filters">
+    <a href="{{ base }}/runs/{{ run.id }}"{% if show != "errors" %} class="active"{% endif %}>All</a>
+    <a href="{{ base }}/runs/{{ run.id }}?show=errors"{% if show == "errors" %} class="active"{% endif %}>Errors ({{ run.errors }})</a>
+  </nav>
+  {% if outputs %}
+  <table class="data">
+    <thead><tr><th class="num">#</th><th>Input</th><th>Expected</th><th>Output</th><th>Scores</th></tr></thead>
+    <tbody>
+    {% for o in outputs %}
+    <tr>
+      <td class="num"><a href="{{ base }}/examples/{{ o.example.id }}">{{ o.example.id }}</a><br><small class="muted">v{{ o.example.version }}</small></td>
+      <td class="wide">{{ value(o.example.input) }}</td>
+      <td class="wide">{{ value(o.example.expected) }}</td>
+      <td class="wide">{{ output_cell(o) }}</td>
+      <td>{{ scores(o) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif show == "errors" %}
+  <p class="empty">No errors in this run.</p>
+  {% else %}
+  <p class="empty">No outputs yet.</p>
+  {% endif %}
+</div>

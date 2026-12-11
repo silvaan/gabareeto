@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Example {{ current.id }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ base }}/examples">Examples</a> / #{{ current.id }}</p>
+<h1>Example {{ current.id }} <span class="count">version {{ current.version }}{% if current.deleted_at %} · removed{% endif %}</span></h1>
+{% if current.deleted_at %}
+<p class="notice">Removed on {{ current.deleted_at|when }}. A removed example cannot be edited; benchmarks that include it do not change.</p>
+{% else %}
+<section class="panel">
+  <h2>Edit</h2>
+  <form method="post" action="{{ base }}/examples/{{ current.id }}/edit" class="stack">
+    <input type="hidden" name="base_version" value="{{ form.base_version }}">
+    {% include "_example_fields.html" %}
+    <div class="actions">
+      <button class="primary">Save as new version</button>
+      <span class="hint">Earlier versions are kept. Saving without changes creates no version.</span>
+    </div>
+  </form>
+  <form method="post" action="{{ base }}/examples/{{ current.id }}/remove" class="remove"
+        onsubmit="return confirm('Remove example {{ current.id }}? Its history and the benchmarks that include it are kept, but it can no longer be edited.')">
+    <button class="danger">Remove example</button>
+  </form>
+</section>
+{% endif %}
+<h2>History</h2>
+<p class="hint">Newest first. Changes from the previous version are marked: <del>removed</del> <ins>added</ins>.</p>
+<table class="data">
+  <thead><tr><th>Version</th><th>Saved</th><th>Input</th><th>Expected</th><th>Metadata</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  {% set e = row.example %}
+  <tr{% if e.deleted_at %} class="removed"{% endif %}>
+    <td class="nowrap">v{{ e.version }}{% if e.deleted_at %} <span class="badge incomplete">removed {{ e.deleted_at|when }}</span>{% endif %}
+      {% if row.changes %}<br><small class="muted">changed: {{ row.changes|join(", ") }}</small>{% endif %}</td>
+    <td class="nowrap">{{ e.created_at|when }}</td>
+    {% for field in ("input", "expected") %}
+    <td class="wide{% if field in row.changes %} changed{% endif %}">{{ row.changes[field] if field in row.changes else value(e[field]) }}</td>
+    {% endfor %}
+    <td{% if "metadata" in row.changes %} class="changed"{% endif %}>{{ row.changes.metadata if "metadata" in row.changes else meta(e.metadata) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

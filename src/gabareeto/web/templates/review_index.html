@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Review{% endblock %}
+{% block content %}
+<h1>Blind review</h1>
+<p class="hint">Score outputs by hand without seeing which model wrote them. Pick a benchmark.</p>
+{% if items %}
+<table class="data">
+  <thead><tr><th>Benchmark</th><th>Reviewed</th><th class="num">Left</th><th></th></tr></thead>
+  <tbody>
+  {% for bench, total, left in items %}
+  <tr>
+    <td>{{ bench.name }}</td>
+    <td><div class="progress"><div class="bar"><span class="done" style="width: {{ (100 * (total - left) / total)|round(1) }}%"></span></div><small>{{ total - left }} of {{ total }}</small></div></td>
+    <td class="num">{{ left }}</td>
+    <td>{% if left %}<a class="button primary" href="{{ base }}/review/{{ bench.id }}">Start</a>{% else %}<span class="badge improved">done</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing to review yet. Outputs appear here after a model runs on a benchmark.</p>
+{% endif %}
+{% endblock %}

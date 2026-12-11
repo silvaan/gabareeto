@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Benchmarks{% endblock %}
+{% block content %}
+<h1>Benchmarks</h1>
+<p class="hint">A benchmark freezes the current version of the selected examples, so every model is tested on exactly the same set. Later edits and removals do not change it.</p>
+{% if benchmarks %}
+<table class="data">
+  <thead><tr><th>Name</th><th class="num">Examples</th><th class="num">Runs</th><th>Frozen</th></tr></thead>
+  <tbody>
+  {% for b in benchmarks %}
+  <tr><td><a href="{{ base }}/benchmarks/{{ b.id }}">{{ b.name }}</a></td><td class="num">{{ b.size }}</td>
+      <td class="num">{{ run_count[b.id] }}</td><td>{{ b.created_at|when }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No benchmarks yet. Freeze the first one below.</p>
+{% endif %}
+
+<section class="panel">
+  <h2>Freeze a new benchmark</h2>
+  {% if active %}
+  <form method="post" action="{{ base }}/benchmarks" class="stack">
+    <label>Name <input name="name" value="{{ bench_name or suggested }}" required></label>
+    <p class="hint">All active examples are selected. Untick the ones to leave out.</p>
+    <table class="data">
+      <thead><tr>
+        <th><input type="checkbox" checked aria-label="Select all"
+             onclick="for (const c of this.form.querySelectorAll('input[name=example_id]')) c.checked = this.checked"></th>
+        <th class="num">#</th><th>Input</th><th>Expected</th><th>Version</th></tr></thead>
+      <tbody>
+      {% for e in active %}
+      <tr><td><input type="checkbox" name="example_id" value="{{ e.id }}" aria-label="Include example {{ e.id }}"{% if selected is none or e.id in selected %} checked{% endif %}></td>
+          <td class="num">{{ e.id }}</td><td class="wide">{{ value(e.input) }}</td><td class="wide">{{ value(e.expected) }}</td><td>v{{ e.version }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div><button class="primary">Freeze benchmark</button></div>
+  </form>
+  {% else %}
+  <p class="empty">There are no active examples to freeze. <a href="{{ base }}/examples">Add examples</a> first.</p>
+  {% endif %}
+</section>
+{% endblock %}

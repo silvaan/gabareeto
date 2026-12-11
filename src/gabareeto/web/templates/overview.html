@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import run_code %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>{{ name }}</h1>
+<p class="hint">The workflow, step by step. The highlighted step is what to do next.</p>
+<ol class="steps">
+  {% for s in steps %}
+  <li class="step{% if s.attention %} attention{% elif s.done %} done{% elif s.next %} next{% endif %}">
+    <span class="marker" aria-hidden="true">{% if s.attention %}!{% elif s.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+    <div class="step-body">
+      <h2>{{ s.title }}{% if s.optional %} <span class="tag">optional</span>{% endif %}
+        <span class="sr-only">{% if s.attention %}(needs attention){% elif s.done %}(done){% elif s.next %}(next){% endif %}</span></h2>
+      <p>{{ s.detail }}</p>
+      {% if s.code and (s.next or not s.done) %}{{ run_code(name, s.code) }}{% endif %}
+      {% if s.code and s.done %}<details><summary>Code to run another model</summary>{{ run_code(name, s.code) }}</details>{% endif %}
+      <a class="button{% if s.next %} primary{% endif %}" href="{{ s.action[1] }}">{{ s.action[0] }}</a>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

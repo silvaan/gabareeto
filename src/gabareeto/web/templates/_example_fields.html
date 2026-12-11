@@ -1,0 +1,11 @@
+<label>Input
+<textarea name="input" rows="3" required>
+{{ form.input }}</textarea></label>
+<label class="check"><input type="checkbox" name="input_json"{% if form.input_json %} checked{% endif %}> Input is JSON</label>
+<label>Expected <span class="hint">optional</span>
+<textarea name="expected" rows="3">
+{{ form.expected }}</textarea></label>
+<label class="check"><input type="checkbox" name="expected_json"{% if form.expected_json %} checked{% endif %}> Expected is JSON</label>
+<label>Metadata <span class="hint">JSON object, e.g. {"source": "Policy 10"}</span>
+<textarea name="metadata" rows="2" class="mono">
+{{ form.metadata }}</textarea></label>

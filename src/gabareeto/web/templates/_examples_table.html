@@ -1,0 +1,21 @@
+{% if examples %}
+<table class="data">
+  <thead><tr><th class="num">#</th><th>Input</th><th>Expected</th><th>Metadata</th><th>Version</th><th></th></tr></thead>
+  <tbody>
+  {% for e in examples %}
+  <tr{% if e.deleted_at %} class="removed"{% endif %}>
+    <td class="num">{{ e.id }}</td>
+    <td class="wide">{{ value(e.input) }}</td>
+    <td class="wide">{{ value(e.expected) }}</td>
+    <td>{{ meta(e.metadata) }}</td>
+    <td class="nowrap">v{{ e.version }}{% if e.deleted_at %} <span class="badge incomplete">removed</span>{% endif %}</td>
+    <td><a href="{{ base }}/examples/{{ e.id }}">{{ "History" if e.deleted_at else "Edit" }}</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% elif q %}
+<p class="empty">No example matches “{{ q }}”.</p>
+{% else %}
+<p class="empty">No examples yet. Use <b>+ Add example</b> or <b>Import CSV</b> above.</p>
+{% endif %}

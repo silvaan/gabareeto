@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Run #{{ run.id }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ base }}/runs">Runs</a> / <a href="{{ base }}/benchmarks/{{ run.benchmark.id }}">{{ run.benchmark.name }}</a> / #{{ run.id }}</p>
+<h1>{{ run.model }} <span class="count">run #{{ run.id }} on {{ run.benchmark.name }} · {{ run.created_at|when }}</span></h1>
+{% if run.config %}<details class="panel"><summary>Configuration</summary>{{ value(run.config, 100000) }}</details>{% endif %}
+{% include "_run_outputs.html" %}
+{% endblock %}
