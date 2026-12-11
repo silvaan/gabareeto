@@ -10,17 +10,29 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Silvan Ferreira" }]
 dependencies = []
 keywords = ["evaluation", "golden set", "llm", "benchmark", "sqlite"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Testing",
 ]
+
+[project.urls]
+Homepage = "https://github.com/silvaan/gabareeto"
+Source = "https://github.com/silvaan/gabareeto"
+Issues = "https://github.com/silvaan/gabareeto/issues"
 
 [project.optional-dependencies]
 web = ["fastapi>=0.110", "jinja2>=3.1", "python-multipart>=0.0.9", "uvicorn>=0.27"]
@@ -39,9 +51,13 @@ dev = [
 [tool.hatch.version]
 path = "src/gabareeto/__init__.py"
 
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "README.pt-BR.md", "LICENSE"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
